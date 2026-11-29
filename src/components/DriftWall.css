@@ -162,13 +162,32 @@
 .drift-wall__lightbox-content img {
   display: block;
   max-width: 92vw;
-  max-height: 84vh;
+  max-height: 70dvh;
   width: auto;
   height: auto;
   border-radius: 14px;
   object-fit: contain;
   box-shadow: 0 30px 100px rgba(0, 0, 0, 0.5);
 }
+
+.drift-wall__lightbox { overflow-y: auto; }
+.drift-wall__lightbox-content { max-height: none; }
+.drift-wall__lightbox-content figcaption {
+  max-width: min(38rem, 85vw);
+  color: #efeee9;
+  font-size: clamp(0.875rem, 1.4vw, 1rem);
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.gallery-reading-link {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 2.5rem;
+  color: rgba(239,238,233,.65);
+  font-size: .8rem;
+}
+.gallery-reading-link:hover { color: #efeee9; }
 
 .drift-wall__lightbox-close {
   position: absolute;

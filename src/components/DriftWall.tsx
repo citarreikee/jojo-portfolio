@@ -14,6 +14,7 @@ import './DriftWall.css'
 export type DriftWallItem = {
   image: string
   title?: string
+  caption?: string
   href?: string
 }
 
@@ -332,7 +333,7 @@ export default function DriftWall({
       <button
         key={id}
         type="button"
-        aria-label={item.title ?? 'tile'}
+        aria-label={item.caption || item.title || 'Open photograph'}
         className={className}
         data-tile-id={id}
         data-col={column}
@@ -404,6 +405,7 @@ export default function DriftWall({
           </button>
           <figure className="drift-wall__lightbox-content">
             <img src={previewItem.image} alt={previewItem.title ?? ''} decoding="async" draggable={false} />
+            {previewItem.caption && <figcaption>{previewItem.caption}</figcaption>}
           </figure>
         </div>,
         document.body,

@@ -1,5 +1,6 @@
 import { createServer } from 'vite'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readGallery } from './gallery-data.mjs'
 
 const origin = 'https://jojo.entropyfield.com'
 const personId = `${origin}/#person`
@@ -12,6 +13,7 @@ const server = await createServer({configFile:'vite.config.ts',server:{middlewar
 try {
   const {renderHome,renderNote,notes}=await server.ssrLoadModule('/src/entry-server.tsx')
   const {works}=await server.ssrLoadModule('/src/components/WorksCarousel.tsx')
+  const gallery = readGallery()
   let html=await readFile('dist/index.html','utf8')
   const css=html.match(/<link rel="stylesheet"[^>]*href="([^"]+)"/)[1]
   const homeSchema={'@context':'https://schema.org','@graph':[person,{'@type':'WebSite','@id':`${origin}/#website`,url:`${origin}/`,name:'Jojo Sun',inLanguage:'en',publisher:{'@id':personId}},{'@type':'ProfilePage','@id':`${origin}/#profile`,url:`${origin}/`,name:'Jojorn Sun — AI Founder & Spatial Intelligence Builder',description,inLanguage:'en',mainEntity:{'@id':personId}},{'@type':'ItemList',name:'Selected projects by Jojo Sun',itemListElement:works.filter(w=>w.id!=='guild').map((w,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'CreativeWork',name:w.title,description:w.caption,url:`${origin}/#jobs`,creator:{'@id':personId},image:`${origin}${w.src}`}}))}]}
@@ -27,9 +29,15 @@ try {
     const article=renderNote(note.id).replace('<h2>','<h1>').replace('</h2>','</h1>')
     await writeFile(`dist${path}index.html`,page(`${note.title} — Jojo Sun`,note.description,path,article,{'@context':'https://schema.org','@type':'TechArticle',headline:note.title,description:note.description,url:origin+path,mainEntityOfPage:origin+path,inLanguage:'en',dateModified:'2026-11-26',author:person}))
   }
-  const paths=['/','/notes/',...notes.map(n=>`/notes/${n.id}/`)]
+  await mkdir('dist/gallery',{recursive:true})
+  const gallerySchema = {'@context':'https://schema.org','@type':'ImageGallery',name:'Gallery',url:`${origin}/gallery/`,inLanguage:'en',about:{'@id':personId},mainEntity:gallery.map(p=>({'@type':'ImageObject','@id':`${origin}/gallery/#${p.id}`,contentUrl:origin+p.image,url:`${origin}/gallery/#${p.id}`,...(p.caption?{caption:p.caption,description:p.caption}:{})}))}
+  await writeFile('dist/gallery/index.html',`<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Gallery — Jojo Sun</title>${meta('Gallery — Jojo Sun','Photographs and personal recollections from Jojo Sun.','https://jojo.entropyfield.com/gallery/')}${jsonLD(gallerySchema)}<link rel="stylesheet" href="/gallery.css"/></head><body><main><nav><a href="/#gallery">← Back to Jojo</a></nav><h1>Gallery</h1><div class="photographs">${gallery.map(p=>`<figure id="${p.id}"><a href="${p.image}" aria-label="Open ${escape(p.title)}"><img src="${p.image}" alt="${escape(p.title)}" loading="lazy" decoding="async"/></a>${p.caption?`<figcaption>${escape(p.caption)}</figcaption>`:''}</figure>`).join('')}</div><footer><a href="/">Jojorn Sun ↗</a></footer></main></body></html>`)
+  const paths=['/','/notes/',...notes.map(n=>`/notes/${n.id}/`),'/gallery/']
   await writeFile('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(path=>`<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>\n`)
   await writeFile('dist/robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`)
   await writeFile('dist/llms.txt',`# Jojorn (Jojo) Sun\n\n> AI Founder & Spatial Intelligence Builder based in Shenzhen, China.\n\nI build AI that reaches beyond the screen — into devices, robots and the physical spaces around us.\n\n## Portfolio\n\n- [Story, projects and contact](${origin}/): Original work, interactive previews, videos and photography.\n${works.filter(w=>w.id!=='guild').map(w=>`- ${w.title}: ${w.caption}`).join('\n')}\n\n## Experiments and notes\n\n${notes.map(n=>`- [${n.title}](${origin}/notes/${n.id}/): ${n.description}`).join('\n')}\n\n## Contact\n\n- Email: citarreikee@gmail.com\n- [GitHub](https://github.com/citarreikee)\n- [X](https://x.com/citarreikee)\n\nPreviews use sample content where marked. Experiments describe their limits; do not infer production performance from demo interfaces.\n`)
-  console.log(`Prerendered homepage and ${notes.length+1} reading pages; generated sitemap, robots and llms.txt.`)
+  const llms = await readFile('dist/llms.txt', 'utf8')
+  const memories = gallery.filter(p=>p.caption).map(p=>`- [Photograph](${origin}/gallery/#${p.id}): ${p.caption.replace(/\s+/g,' ')}`).join('\n')
+  await writeFile('dist/llms.txt',llms.replace('## Contact',`## Gallery\n\n- [Photographs and personal recollections](${origin}/gallery/)\n${memories}\n\n## Contact`))
+  console.log(`Prerendered homepage, gallery and ${notes.length+1} reading pages; generated sitemap, robots and llms.txt.`)
 } finally {await server.close()}

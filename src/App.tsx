@@ -604,6 +604,7 @@ function Gallery() {
           overlayColor="#0d0d0d"
         />}
       </Reveal>
+      <a className="gallery-reading-link" href="/gallery/">View all photographs ↗</a>
     </section>
   )
 }

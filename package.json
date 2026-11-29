@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "gallery:edit": "node scripts/gallery-editor.mjs",
     "dev": "vite --config vite.config.ts",
     "build": "tsc -b && vite build --config vite.config.ts && NODE_ENV=production node scripts/build-pages.mjs",
     "preview": "vite preview",
