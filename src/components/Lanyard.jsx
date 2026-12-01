@@ -924,6 +924,10 @@ const Lanyard = ({
       const viewWidth = viewHeight * aspect;
       camera.aspect = aspect;
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
+      // A fixed 0.1 near plane loses enough depth precision at tall viewports
+      // for the 0.0006 face/body gap to quantize to the same depth.
+      camera.near = Math.max(0.1, camera.position.z / 10);
+      camera.far = camera.position.z + Math.max(50, viewHeight * 4);
       camera.lookAt(0, 0, 0);
       // Keep the section framing while rendering below it, so dragging is not clipped.
       camera.setViewOffset(view.width, view.height, 0, 0, view.width, view.height + s.overflowBottom);
@@ -966,7 +970,11 @@ const Lanyard = ({
         if (!placed) {
           placeHanging(sim, layout, s.intro && !reducedMotion);
           placed = true;
-        } else if (layoutKey !== applied.layoutKey) {
+        } else {
+          // Fullscreen changes both the anchor and rope length. Rebase the
+          // physics together instead of pulling an old pose toward a new anchor.
+          sim.grab = null;
+          press = null;
           placeHanging(sim, layout, false);
         }
       }
@@ -1258,7 +1266,13 @@ const Lanyard = ({
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      // Bound framebuffer allocation on Retina external displays, including overflow.
+      const height = view.height + settingsRef.current.overflowBottom;
+      const gl = renderer.getContext();
+      const maxDimension = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), 8192);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2,
+        Math.sqrt(4_000_000 / (view.width * height)),
+        maxDimension / view.width, maxDimension / height));
       renderer.setSize(view.width, view.height + settingsRef.current.overflowBottom, false);
       canvas.style.height = `${view.height + settingsRef.current.overflowBottom}px`;
       apply();
@@ -1267,6 +1281,7 @@ const Lanyard = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    window.addEventListener('resize', resize);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) start();
@@ -1286,6 +1301,7 @@ const Lanyard = ({
       cancelAnimationFrame(raf);
       applyRef.current = null;
       resizeObserver.disconnect();
+      window.removeEventListener('resize', resize);
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('pointerdown', onPointerDown, true);

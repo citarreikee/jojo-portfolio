@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import AccordionGallery from './AccordionGallery'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import MistrePreview from './MistrePreview'
 import VisibleManusPreview from './VisibleManusPreview'
 import EntroFlowPreview from './EntroFlowPreview'
@@ -26,37 +25,59 @@ export function WorkMedia({id,active=true}:{id:string;active?:boolean}){
 }
 const galleryWorks=works.filter(p=>p.id!=='guild');
 export default function WorksCarousel(){
- const root = useRef<HTMLElement>(null)
- const sticky = useRef<HTMLDivElement>(null)
- const [active, setActive] = useState(0)
+ const root=useRef<HTMLElement>(null), sticky=useRef<HTMLDivElement>(null), rail=useRef<HTMLDivElement>(null)
+ const [active,setActive]=useState(-1)
  useEffect(()=>{
   let raf=0
   const update=()=>{
    raf=0
-   if(!root.current||!sticky.current)return
-   const distance=root.current.offsetHeight-sticky.current.offsetHeight
-   const progress=Math.max(0,Math.min(1,-root.current.getBoundingClientRect().top/Math.max(1,distance)))
-   setActive(Math.round(progress*(galleryWorks.length-1)))
+   const section=root.current,frame=sticky.current,track=rail.current
+   if(!section||!frame||!track)return
+   const rect=section.getBoundingClientRect(),mobile=window.matchMedia('(max-width: 767px), (prefers-reduced-motion: reduce)').matches
+   if(mobile){
+    const cards=[...track.children] as HTMLElement[]
+    const nearest=cards.map((card,i)=>({i,d:Math.abs(card.getBoundingClientRect().top-window.innerHeight*.15)})).sort((a,b)=>a.d-b.d)[0]
+    setActive(rect.bottom>0&&rect.top<window.innerHeight?nearest.i:-1)
+    track.style.transform=''
+    return
+   }
+   const progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,section.offsetHeight-frame.offsetHeight)))
+   const first=track.firstElementChild as HTMLElement,last=track.lastElementChild as HTMLElement
+   const distance=last.offsetLeft-first.offsetLeft
+   track.style.transform=`translate3d(${-progress*distance}px,0,0)`
+   setActive(rect.bottom>0&&rect.top<window.innerHeight?Math.round(progress*(galleryWorks.length-1)):-1)
   }
   const request=()=>{if(!raf)raf=requestAnimationFrame(update)}
-  const observer=new ResizeObserver(request)
-  observer.observe(root.current!)
-  observer.observe(sticky.current!)
-  window.addEventListener('scroll',request,{passive:true})
-  update()
-  return()=>{cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('scroll',request)}
+  const ro=new ResizeObserver(request);ro.observe(root.current!);ro.observe(sticky.current!)
+  window.addEventListener('scroll',request,{passive:true});window.addEventListener('resize',request)
+  const positionProject=()=>{
+   const index=galleryWorks.findIndex(p=>'#'+p.id===location.hash)
+   if(index<0||!root.current||!sticky.current)return
+   const section=root.current,frame=sticky.current
+   requestAnimationFrame(()=>{
+    if(window.matchMedia('(max-width: 767px), (prefers-reduced-motion: reduce)').matches){
+     document.getElementById(galleryWorks[index].id)?.scrollIntoView({behavior:'instant'})
+    }else{
+     // Project anchors map to vertical progress, not the rail's overflow scroll.
+     frame.scrollLeft=0
+     window.scrollTo({top:window.scrollY+section.getBoundingClientRect().top+index/(galleryWorks.length-1)*(section.offsetHeight-frame.offsetHeight),behavior:'instant'})
+    }
+    request()
+   })
+  }
+  window.addEventListener('hashchange',positionProject)
+  positionProject();update()
+  return()=>{cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('scroll',request);window.removeEventListener('resize',request);window.removeEventListener('hashchange',positionProject)}
  },[])
- const select=(index:number)=>setActive(index)
- return <section ref={root} id="jobs" className="works-section works-section--accordion" style={{height:`${100+(galleryWorks.length-1)*80}svh`}}>
-  <div ref={sticky} className="works-accordion-sticky">
+ return <section ref={root} id="jobs" className="works-section works-section--rail" style={{'--work-count':galleryWorks.length} as CSSProperties}>
+  <div ref={sticky} className="works-rail-sticky">
    <div className="revision-label"><span>02 — Works</span><span>Jojo</span></div>
-   <AccordionGallery
-    items={galleryWorks.map(p=>({label:p.title,image:p.src,alt:p.title,
-      preview:(selected:boolean)=><WorkMedia id={p.id} active={selected}/>}))}
-    defaultIndex={0} activeIndex={active} onActiveChange={select} expandRatio={0.64} trigger="hover"
-    accentColor="#efeee9" overlayColor="#0d0d0d" textColor="#efeee9"
-    height={640} gap={10} radius={20} showLabels={false}
-    className="works-accordion"/>
+   <div ref={rail} className="works-rail">
+    {galleryWorks.map((p,i)=><article key={p.id} id={p.id} className={`work-frame${active===i?' is-current':''}`}>
+     <div className="work-frame-media">{active===i?<WorkMedia id={p.id}/>:<img src={p.src} alt={p.title} loading="lazy"/>}</div>
+     <header><h2>{p.title}</h2><span>{p.subtitle}</span></header>
+    </article>)}
+   </div>
   </div>
  </section>
 }

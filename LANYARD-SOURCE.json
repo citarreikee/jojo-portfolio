@@ -15,14 +15,17 @@
     "strap": "Default unbranded black woven strap; no logo."
   },
   "localChanges": {
-    "reason": "Restore the original full-section badge canvas and top-of-section suspension point after the React Bits upgrade.",
+    "reason": "Preserve the full-section draggable badge, improve tall-viewport depth precision, and stabilize fullscreen resizing.",
     "implementation": [
       "Optional fixed cardHeight and overflowBottom framing with camera view offset.",
       "Full-width Story layer above text, with extended bottom drawing area.",
-      "Document pointer picking lets transparent canvas areas pass through to page controls."
+      "Document pointer picking lets transparent canvas areas pass through to page controls.",
+      "Camera near/far planes scale with framing distance to preserve separation between the printed face and card body.",
+      "Canvas framebuffer is capped at four million pixels, including bottom overflow, and the GPU dimension limit.",
+      "Rebase the hanging simulation when framing changes; listen for window resizing as well as section resizing."
     ],
     "files": {
-      "Lanyard.jsx": "8375c93613d62a5800b0d32025bf298017798d16f7e96dff1687e5ec9ba7bf62",
+      "Lanyard.jsx": "0fdaafc191d1669637809802d115e14d99e8261e00605f6a227d29bc83635fec",
       "Lanyard.css": "74386c76abda84d9ac21d5fec503ffd9449ebdf07523f746398e9bc1b9089f7c"
     }
   }

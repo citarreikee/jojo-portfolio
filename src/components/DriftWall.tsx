@@ -8,10 +8,12 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { createPortal } from 'react-dom'
+import { openGallery } from '../../public/gallery-viewer.js'
+import '../../public/gallery-viewer.css'
 import './DriftWall.css'
 
 export type DriftWallItem = {
+  id?: string
   image: string
   title?: string
   caption?: string
@@ -100,22 +102,7 @@ export default function DriftWall({
   const activeIdRef = useRef<string | null>(null)
   const [containerHeight, setContainerHeight] = useState(600)
   const [activeId, setActiveId] = useState<string | null>(null)
-  const [previewItem, setPreviewItem] = useState<DriftWallItem | null>(null)
   const [reduced, setReduced] = useState(false)
-
-  useEffect(() => {
-    if (!previewItem) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPreviewItem(null)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [previewItem])
 
   useEffect(() => {
     setReduced(prefersReducedMotion())
@@ -277,8 +264,8 @@ export default function DriftWall({
   }, [])
 
   const openPreview = useCallback((item: DriftWallItem) => {
-    setPreviewItem(item)
-  }, [])
+    openGallery(items, Math.max(0, items.findIndex(photo => photo.image === item.image)))
+  }, [items])
 
   const cssVariables = useMemo(() => ({
     '--dw-tile-w': `${tileWidth}px`,
@@ -385,31 +372,7 @@ export default function DriftWall({
           )
         })}
       </div>
-      {previewItem && typeof document !== 'undefined' && createPortal(
-        <div
-          className="drift-wall__lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={previewItem.title ? `Preview: ${previewItem.title}` : 'Image preview'}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setPreviewItem(null)
-          }}
-        >
-          <button
-            type="button"
-            className="drift-wall__lightbox-close"
-            aria-label="Close image preview"
-            onClick={() => setPreviewItem(null)}
-          >
-            <span aria-hidden="true">×</span>
-          </button>
-          <figure className="drift-wall__lightbox-content">
-            <img src={previewItem.image} alt={previewItem.title ?? ''} decoding="async" draggable={false} />
-            {previewItem.caption && <figcaption>{previewItem.caption}</figcaption>}
-          </figure>
-        </div>,
-        document.body,
-      )}
+
     </div>
   )
 }

@@ -480,7 +480,11 @@ function Story() {
           <div aria-hidden="true" />
         </div>
 
-        <Reveal className="mt-20 sm:mt-28" delay={100}>
+        <Reveal className="story-memories" delay={80}>
+          <p>Along the way, there have been hardware projects in Shenzhen, a long stay in Chiang Mai with my friend Jackie, and people I met through Hackathon Weekly, which we co-founded. Building things has become part of how I spend time with people, ask questions, and find out what matters to me.</p>
+          <p>That curiosity keeps taking me somewhere new: how we remember our lives, how we find one another, and how AI might fit into those everyday experiences. Some questions become products. Others become small experiments, or things to try with friends.</p>
+        </Reveal>
+        <Reveal className="mt-12" delay={100}>
           <p className="max-w-xl text-sm leading-relaxed text-cream/60 sm:text-base">
             I believe intelligence should expand human agency, not ask people to behave like
             machines. The future worth building is more capable, humane and beautiful — technology
@@ -688,6 +692,19 @@ function SiteFooter() {
 }
 
 function App() {
+  useEffect(() => {
+    // Reapply section links after React replaces the prerendered document.
+    // Otherwise the browser can retain the old scroll offset after mounting.
+    let frame = 0
+    const positionSection = () => {
+      const id = location.hash.slice(1)
+      if (!navLinks.some(link => link.href === '#' + id)) return
+      frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }))
+    }
+    positionSection()
+    window.addEventListener('hashchange', positionSection)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('hashchange', positionSection) }
+  }, [])
   const preview = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("preview");
   if (preview && works.some(p => p.id === preview)) return <div className="capture-stage"><WorkMedia id={preview}/></div>;
   return (

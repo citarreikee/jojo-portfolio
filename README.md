@@ -19,7 +19,7 @@ npm run check:seo
 npm run preview
 ```
 
-The build creates a static React homepage plus a Notes index and six standalone reading pages. The homepage retains the interactive accordion and folder dialogs; each note also has a stable `/notes/<id>/` URL. Original source components supply both the modal and standalone article text.
+The build creates a static React homepage, a Gallery, a Notes index and six standalone reading pages. The homepage includes a finite scroll-driven Works rail and folder dialogs; each note also has a stable `/notes/<id>/` URL. Original source components supply both the modal and standalone article text. The homepage photo wall and Gallery share an accessible photo viewer with previous/next navigation and stable `/gallery/#photo-id` links.
 
 `scripts/build-pages.mjs` generates canonical tags, Open Graph/Twitter metadata, Person/ProfilePage/CreativeWork/TechArticle structured data, `sitemap.xml`, `robots.txt` and `llms.txt`. The latter is a supplemental reading guide, not a guarantee that AI services will use or cite the site. Public demos copied from upstream are `noindex,follow`; the original portfolio and notes are indexable. Review annotations and the review toggle are removed.
 
