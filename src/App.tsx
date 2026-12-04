@@ -484,14 +484,11 @@ function Story() {
           <p>Along the way, there have been hardware projects in Shenzhen, a long stay in Chiang Mai with my friend Jackie, and people I met through Hackathon Weekly, which we co-founded. Building things has become part of how I spend time with people, ask questions, and find out what matters to me.</p>
           <p>That curiosity keeps taking me somewhere new: how we remember our lives, how we find one another, and how AI might fit into those everyday experiences. Some questions become products. Others become small experiments, or things to try with friends.</p>
         </Reveal>
-        <Reveal className="mt-12" delay={100}>
-          <p className="max-w-xl text-sm leading-relaxed text-cream/60 sm:text-base">
-            I believe intelligence should expand human agency, not ask people to behave like
-            machines. The future worth building is more capable, humane and beautiful — technology
-            that enters life naturally, and earns its place there.
-          </p>
-        </Reveal>
       </div>
+      <Reveal className="story-belief" delay={100}>
+        <p className="story-belief-main">I believe intelligence should expand human agency, <span>not ask people to behave like machines.</span></p>
+        <p className="story-belief-coda">The future worth building is more capable, humane and beautiful — technology that enters life naturally, and earns its place there.</p>
+      </Reveal>
     </section>
   )
 }
@@ -698,7 +695,8 @@ function App() {
     let frame = 0
     const positionSection = () => {
       const id = location.hash.slice(1)
-      if (!navLinks.some(link => link.href === '#' + id)) return
+      if (!navLinks.some(link => link.href === '#' + id) && !works.some(work => work.id === id && work.id !== 'guild')) return
+      cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }))
     }
     positionSection()
@@ -711,7 +709,7 @@ function App() {
     <main className="bg-[#0d0d0d]">
       <h1 className="sr-only">Jojorn (Jojo) Sun — AI Founder &amp; Spatial Intelligence Builder</h1>
       <Hero />
-      <div className="relative z-30 rounded-t-[1.5rem] border-t border-cream/20 bg-[#0d0d0d] shadow-[0_-24px_60px_rgba(0,0,0,0.32)] sm:rounded-t-[2rem]">
+      <div className="site-chapters relative z-30 rounded-t-[1.5rem] border-t border-cream/20 bg-[#0d0d0d] shadow-[0_-24px_60px_rgba(0,0,0,0.32)] sm:rounded-t-[2rem]">
         <Story />
         <WorksCarousel />
         <ExperimentFolders />

@@ -306,6 +306,7 @@ export default function MistrePreview({ active }: MistrePreviewProps) {
 
       {selected?.type === 'person' && (
         <div className="mistre-profile-card" onClick={(event) => event.stopPropagation()}>
+          <button className="mistre-profile-close" aria-label="Close person panel" onClick={() => setSelectedId(null)}>Close ×</button>
           <div className="mistre-profile-header">
             <span className="mistre-profile-avatar"><img src={selected.avatar} alt="" /></span>
             <div className="mistre-profile-info">

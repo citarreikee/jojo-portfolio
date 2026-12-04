@@ -59,6 +59,19 @@ export default function VisibleManusPreview({ active }: VisibleManusPreviewProps
     return clearTimers
   }, [active, inView])
 
+  // Fit the complete node canvas into its own card, above the log and composer.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      const scale = Math.min(1, (width - 24) / 600, (height - 224) / 370)
+      root.style.setProperty('--vm-scale', String(Math.max(0.1, scale)))
+    })
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [])
+
   const plannerActive = stage >= 1 && stage < 6
   const hasTasks = stage >= 2
   const researchActive = stage === 3
