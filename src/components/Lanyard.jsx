@@ -1204,7 +1204,7 @@ const Lanyard = ({
 
     const onPointerDown = event => {
       if (!visible || !settingsRef.current.interactive || event.button > 0) return;
-      if (event.target.closest?.('dialog, [role=dialog]')) return;
+      if (event.target.closest?.('dialog, [role=dialog], button, a, input, textarea, select, summary, [role=button]')) return;
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
@@ -1250,6 +1250,7 @@ const Lanyard = ({
 
     const onTouchStart = event => {
       if (!visible || !settingsRef.current.interactive || event.touches.length !== 1) return;
+      if (event.target.closest?.('dialog, [role=dialog], button, a, input, textarea, select, summary, [role=button]')) return;
       toPointer(event.touches[0]);
       if (pickCard()) event.preventDefault();
     };

@@ -12,13 +12,14 @@ import './VisibleManusPreview.css'
 
 type VisibleManusPreviewProps = {
   active: boolean
+  autoRun?: boolean
 }
 
 const demoRequest = 'Research spatial AI and build a concise visual brief'
 
 const stages = [650, 1450, 2450, 3650, 4850, 6200]
 
-export default function VisibleManusPreview({ active }: VisibleManusPreviewProps) {
+export default function VisibleManusPreview({ active, autoRun = true }: VisibleManusPreviewProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const timersRef = useRef<number[]>([])
   const [inView, setInView] = useState(false)
@@ -51,13 +52,13 @@ export default function VisibleManusPreview({ active }: VisibleManusPreviewProps
   }, [])
 
   useEffect(() => {
-    if (active && inView) runDemo()
+    if (active && inView && autoRun) runDemo()
     else {
       clearTimers()
       setStage(0)
     }
     return clearTimers
-  }, [active, inView])
+  }, [active, inView, autoRun])
 
   // Fit the complete node canvas into its own card, above the log and composer.
   useEffect(() => {

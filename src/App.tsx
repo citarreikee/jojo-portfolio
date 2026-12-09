@@ -7,12 +7,15 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import { ArrowUpRight, X } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import ExperimentFolders from './components/ExperimentFolders'
 import WorksCarousel, { WorkMedia, works } from './components/WorksCarousel'
 import DriftWall, { type DriftWallItem } from './components/DriftWall'
 import LogoLoop, { type LogoLoopItem } from './components/LogoLoop'
 import galleryManifest from 'virtual:gallery-items'
+import useMobile from './hooks/useMobile'
+import MobileNavigation from './components/MobileNavigation'
+import MobileGallery from './components/MobileGallery'
 
 const publicPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
 
@@ -197,22 +200,8 @@ function SectionLabel({ index, title }: { index: string; title: string }) {
 }
 
 function Hero() {
-  const [drawerOpen, setDrawerOpen] = useState(false)
-
-  useEffect(() => {
-    document.body.style.overflow = drawerOpen ? 'hidden' : ''
-
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [drawerOpen])
-
   return (
-    <section
-      className={`sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#a19ea2] font-hn text-cream ${
-        drawerOpen ? 'z-[70]' : 'z-0'
-      }`}
-    >
+    <section className="site-hero sticky top-0 h-[100dvh] w-full overflow-hidden bg-[#a19ea2] font-hn text-cream z-0">
       <div className="anim-fade-in absolute inset-0 bg-[#a19ea2]" aria-hidden="true" />
 
       <div
@@ -300,117 +289,6 @@ function Hero() {
         </div>
       </header>
 
-      <button
-        type="button"
-        aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
-        aria-expanded={drawerOpen}
-        onClick={() => setDrawerOpen((open) => !open)}
-        className="anim-fade-up fixed right-4 top-4 z-50 flex h-10 w-10 items-center justify-center sm:hidden"
-        style={animationDelay(900)}
-      >
-        <span className="relative block h-4 w-6" aria-hidden="true">
-          <span
-            className={`absolute left-0 top-0 block h-0.5 w-6 bg-cream transition-all duration-500 ease-drawer ${
-              drawerOpen ? 'translate-y-[7px] rotate-45' : ''
-            }`}
-          />
-          <span
-            className={`absolute left-0 top-1/2 block h-0.5 w-6 -translate-y-1/2 bg-cream transition-opacity duration-300 ${
-              drawerOpen ? 'opacity-0' : ''
-            }`}
-          />
-          <span
-            className={`absolute bottom-0 left-0 block h-0.5 w-6 bg-cream transition-all duration-500 ease-drawer ${
-              drawerOpen ? '-translate-y-[7px] -rotate-45' : ''
-            }`}
-          />
-          <X
-            size={26}
-            strokeWidth={1.5}
-            className={`absolute left-1/2 top-1/2 -ml-[13px] -mt-[13px] transition-all duration-500 ease-drawer ${
-              drawerOpen
-                ? 'rotate-0 opacity-100 delay-300'
-                : 'pointer-events-none rotate-90 opacity-0 delay-0'
-            }`}
-          />
-        </span>
-      </button>
-
-      <div
-        className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-500 sm:hidden ${
-          drawerOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
-        }`}
-        onClick={() => setDrawerOpen(false)}
-        aria-hidden={!drawerOpen}
-      >
-        <aside
-          className={`absolute inset-y-0 right-0 w-[80%] max-w-sm bg-[#141414] px-8 py-10 transition-transform duration-[600ms] ease-drawer ${
-            drawerOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}
-          onClick={(event) => event.stopPropagation()}
-        >
-          <div className="flex h-full flex-col justify-center">
-            <p
-              className={`mb-7 border-b border-cream/20 pb-4 text-xs uppercase tracking-[0.2em] text-cream/50 transition-all duration-500 ease-out ${
-                drawerOpen
-                  ? 'translate-y-0 opacity-100 delay-[250ms]'
-                  : 'translate-y-4 opacity-0 delay-0'
-              }`}
-            >
-              Site Index
-            </p>
-            <nav className="flex flex-col" aria-label="Mobile site index">
-              {navLinks.map((link, index) => (
-                <a
-                  href={link.href}
-                  key={link.label}
-                  onClick={() => setDrawerOpen(false)}
-                  className={`text-4xl leading-[1.2] transition-all duration-500 ease-out ${
-                    drawerOpen ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
-                  }`}
-                  style={{
-                    transitionDelay: drawerOpen ? `${300 + index * 80}ms` : '0ms',
-                  }}
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-
-            <p
-              className={`mb-5 mt-16 text-xs uppercase tracking-[0.2em] text-cream/50 transition-all duration-500 ease-out ${
-                drawerOpen
-                  ? 'translate-y-0 opacity-100 delay-500'
-                  : 'translate-y-4 opacity-0 delay-0'
-              }`}
-            >
-              Find Me
-            </p>
-            <nav
-              className="flex flex-wrap gap-x-6 gap-y-3 text-sm"
-              aria-label="Mobile social links"
-            >
-              {socialLinks.map((link, index) => (
-                <a
-                  href={link.href}
-                  key={link.label}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => setDrawerOpen(false)}
-                  className={`transition-all duration-500 ease-out ${
-                    drawerOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-                  }`}
-                  style={{
-                    transitionDelay: drawerOpen ? `${550 + index * 60}ms` : '0ms',
-                  }}
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-          </div>
-        </aside>
-      </div>
     </section>
   )
 }
@@ -418,15 +296,8 @@ function Hero() {
 function Story() {
   const storyRef = useRef<HTMLElement>(null)
   const [showLanyard, setShowLanyard] = useState(false)
-  const [mobileCard, setMobileCard] = useState(false)
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)")
-    const sync = () => setMobileCard(media.matches)
-    sync()
-    media.addEventListener("change", sync)
-    return () => media.removeEventListener("change", sync)
-  }, [])
+  const mobileCard = useMobile()
+  const [cardInteractive, setCardInteractive] = useState(false)
 
   useEffect(() => {
     const section = storyRef.current
@@ -451,19 +322,33 @@ function Story() {
       id="story"
       className="story-section relative min-h-[100dvh] text-cream"
     >
-      <div className="story-lanyard" role="img" aria-label="Jojo portrait card, @citarreikee. Drag to swing; click to flip.">
+      <div className="story-lanyard" role="group" aria-label="Jojo portrait card, @citarreikee">
         {showLanyard && (
           <Suspense fallback={<div className="h-full w-full" aria-hidden="true" />}>
             <Lanyard
               frontImage={publicPath('/assets/lanyard/jojo-front.webp')}
               backImage={publicPath('/assets/lanyard/jojo-back.webp')}
-              cardHeight={360}
-              overflowBottom={600}
+              cardHeight={mobileCard ? 260 : 360}
+              overflowBottom={mobileCard ? 0 : 600}
+              interactive={!mobileCard || cardInteractive}
               anchor={mobileCard ? "center" : "right"}
-              strapLength={mobileCard ? 0.5 : 0.8}
-              breeze={0.5}
+              strapLength={mobileCard ? 0.1 : 0.8}
+              intro={!mobileCard}
+              breeze={mobileCard ? 0.15 : 0.5}
             />
           </Suspense>
+        )}
+        {mobileCard && (
+          <div className="story-card-controls">
+            <button
+              type="button"
+              aria-pressed={cardInteractive}
+              onClick={() => setCardInteractive(!cardInteractive)}
+            >
+              {cardInteractive ? 'Done' : 'Interact with card'}
+            </button>
+            {cardInteractive && <span>Drag to swing · Tap to flip</span>}
+          </div>
         )}
       </div>
 
@@ -494,6 +379,7 @@ function Story() {
 }
 
 function Services() {
+  const mobile = useMobile()
   return (
     <section
       id="services"
@@ -544,8 +430,8 @@ function Services() {
             logos={trustedLogos}
             speed={58}
             direction="left"
-            logoHeight={34}
-            gap={72}
+            logoHeight={mobile ? 24 : 34}
+            gap={mobile ? 44 : 72}
             hoverSpeed={0}
             scaleOnHover
             fadeOut
@@ -560,6 +446,7 @@ function Services() {
 }
 
 function Gallery() {
+  const mobile = useMobile()
   const sectionRef = useRef<HTMLElement>(null)
   const [nearViewport, setNearViewport] = useState(false)
 
@@ -577,13 +464,13 @@ function Gallery() {
   }, [])
 
   return (
-    <section ref={sectionRef} id="gallery" className="relative h-[100dvh] min-h-[640px] overflow-hidden pb-10 text-cream sm:pb-14">
+    <section ref={sectionRef} id="gallery" className="gallery-section relative h-[100dvh] min-h-[640px] overflow-hidden pb-10 text-cream sm:pb-14">
       <Reveal className="absolute inset-x-6 top-7 z-20 flex justify-between border-b border-cream/20 pb-3 font-hn text-[10px] uppercase tracking-[0.2em] text-cream/50 sm:inset-x-10 sm:top-10 sm:pb-4 sm:text-xs">
         <span>05 — Gallery</span>
         <span>Jojo</span>
       </Reveal>
 
-      <Reveal className="absolute inset-x-0 bottom-14 top-32 sm:bottom-20 sm:top-36" delay={80}>
+      {mobile ? <MobileGallery items={galleryItems}/> : <Reveal className="absolute inset-x-0 bottom-14 top-32 sm:bottom-20 sm:top-36" delay={80}>
         {nearViewport && <DriftWall
           items={galleryItems}
           columns={6}
@@ -604,7 +491,7 @@ function Gallery() {
           grayscale
           overlayColor="#0d0d0d"
         />}
-      </Reveal>
+      </Reveal>}
       <a className="gallery-reading-link" href="/gallery/">View all photographs ↗</a>
     </section>
   )
@@ -624,7 +511,7 @@ function Message() {
         >
           <div className="marquee flex w-max whitespace-nowrap font-hn text-[10vh] leading-none text-cream/10 sm:text-[18vh]">
             <span className="pr-[6vw]" aria-hidden="true">
-              Let’s build something that belongs in the world —&nbsp;
+              Let’s build something that belongs in the world<span className="contact-marquee-dash"> —&nbsp;</span>
             </span>
             <span className="pr-[6vw]" aria-hidden="true">
               Let’s build something that belongs in the world —&nbsp;
@@ -638,18 +525,20 @@ function Message() {
           <p className="mb-7 max-w-xl text-sm leading-relaxed text-cream/60 sm:mb-10 sm:text-base">
             For collaborations, advisory, prototypes or ambitious ideas.
           </p>
-          <a
-            href="mailto:citarreikee@gmail.com"
-            aria-label="Email citarreikee@gmail.com"
-            className="group inline-flex items-start font-hn text-4xl leading-none transition-opacity duration-300 hover:opacity-60 sm:text-7xl"
-          >
-            citarreikee@gmail.com
-            <ArrowUpRight
-              size={36}
-              strokeWidth={1.5}
-              className="ml-3 hidden shrink-0 transition-transform duration-500 ease-smooth group-hover:-translate-y-1 group-hover:translate-x-1 sm:block"
-            />
-          </a>
+          <div className="contact-email-row">
+            <a
+              href="mailto:citarreikee@gmail.com"
+              aria-label="Email citarreikee@gmail.com"
+              className="group inline-flex items-start font-hn text-4xl leading-none transition-opacity duration-300 hover:opacity-60 sm:text-7xl"
+            >
+              citarreikee@gmail.com
+              <ArrowUpRight
+                size={36}
+                strokeWidth={1.5}
+                className="ml-3 hidden shrink-0 transition-transform duration-500 ease-smooth group-hover:-translate-y-1 group-hover:translate-x-1 sm:block"
+              />
+            </a>
+          </div>
         </Reveal>
 
         <Reveal className="mt-14 sm:mt-20" delay={100}>
@@ -709,6 +598,7 @@ function App() {
     <main className="bg-[#0d0d0d]">
       <h1 className="sr-only">Jojorn (Jojo) Sun — AI Founder &amp; Spatial Intelligence Builder</h1>
       <Hero />
+      <MobileNavigation links={navLinks} socials={socialLinks}/>
       <div className="site-chapters relative z-30 rounded-t-[1.5rem] border-t border-cream/20 bg-[#0d0d0d] shadow-[0_-24px_60px_rgba(0,0,0,0.32)] sm:rounded-t-[2rem]">
         <Story />
         <WorksCarousel />

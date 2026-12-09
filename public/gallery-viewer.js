@@ -27,9 +27,18 @@ export function openGallery(items, start = 0, initialLink = false) {
   }
   dialog.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();move(event.key==='ArrowLeft'?-1:1)}})
   dialog.onclick=event=>{if(event.target===dialog||event.target.classList.contains('photo-viewer-stage'))dialog.close()}
-  let touchX=null
-  image.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX},{passive:true})
-  image.addEventListener('touchend',e=>{if(touchX!==null&&Math.abs(e.changedTouches[0].clientX-touchX)>60)move(e.changedTouches[0].clientX<touchX?1:-1);touchX=null},{passive:true})
+  let touch=null
+  image.addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true})
+  image.addEventListener('touchmove',e=>{if(e.touches.length!==1)touch=null},{passive:true})
+  image.addEventListener('touchcancel',()=>{touch=null},{passive:true})
+  image.addEventListener('touchend',e=>{
+    if(touch && e.changedTouches.length===1){
+      const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y
+      // A vertical scroll or a pinch must not change the photograph.
+      if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5 && (window.visualViewport?.scale||1)<=1.05)move(dx<0?1:-1)
+    }
+    touch=null
+  },{passive:true})
   dialog.addEventListener('close',()=>{document.body.style.overflow=overflow;if(location.pathname==='/gallery/')history.replaceState(history.state,'',oldURL);dialog.remove();previousFocus?.focus?.({preventScroll:true})},{once:true})
   document.body.append(dialog);document.body.style.overflow='hidden';update();dialog.showModal()
   dialog.querySelector('[data-close]').focus({preventScroll:true})

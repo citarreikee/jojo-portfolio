@@ -287,7 +287,7 @@ export default function MistrePreview({ active }: MistrePreviewProps) {
               onPointerDown={(event) => handlePointerDown(event, node)}
               onPointerMove={handlePointerMove}
               onPointerUp={(event) => handlePointerUp(event, node)}
-              onClick={(event) => event.stopPropagation()}
+              onClick={(event) => {event.stopPropagation(); if (event.detail === 0) setSelectedId(node.id)}}
               onMouseEnter={() => node.type === 'person' && active && setSelectedId(node.id)}
               tabIndex={active ? 0 : -1}
               aria-label={node.name}
