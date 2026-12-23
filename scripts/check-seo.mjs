@@ -3,7 +3,7 @@ import {readFile,access} from 'node:fs/promises'
 import {readGallery} from './gallery-data.mjs'
 const sitemap=await readFile('dist/sitemap.xml','utf8')
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
-assert.equal(urls.length,9)
+assert.equal(urls.length,10)
 for(const url of urls){
  const path=new URL(url).pathname
  const html=await readFile(`dist${path}index.html`,'utf8')
@@ -35,4 +35,4 @@ for(const p of gallery){
  if(p.caption)assert.ok(llms.includes(p.caption.replace(/\s+/g,' ')))
 }
 assert.ok(home.includes('href="/gallery/"'))
-console.log('SEO checks passed: 9 static pages, gallery captions/schema, canonical URLs, indexability, local links and no review controls.')
+console.log('SEO checks passed: 10 static pages, gallery captions/schema, canonical URLs, indexability, local links and no review controls.')
