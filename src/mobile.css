@@ -1208,3 +1208,4 @@
   }
 }
 @media(max-width:640px){.company-memory-evidence table{font-size:11px}.company-memory-evidence th,.company-memory-evidence td{padding-right:7px}.company-memory-bar{grid-template-columns:92px 1fr 62px;gap:8px;font-size:10px}.company-memory-bar em{grid-column:2 / 4}}
+@media(max-width:640px){.memory-structure-grid{grid-template-columns:1fr;gap:10px}.memory-structure-arrow{transform:rotate(90deg);height:24px}.memory-structure-column{padding:13px}.memory-file-group code{font-size:10px}}
