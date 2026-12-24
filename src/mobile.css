@@ -1207,3 +1207,4 @@
     align-self: start;
   }
 }
+@media(max-width:640px){.company-memory-evidence table{font-size:11px}.company-memory-evidence th,.company-memory-evidence td{padding-right:7px}.company-memory-bar{grid-template-columns:92px 1fr 62px;gap:8px;font-size:10px}.company-memory-bar em{grid-column:2 / 4}}
